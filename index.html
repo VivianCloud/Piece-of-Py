@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Piece of Py – Learn Python in 5 Missions</title>
+<title>Piece of Py – Learn Python one Piece at a time</title>
 <style>
   :root {
     --bg: #f4f1ff;
@@ -60,34 +60,28 @@
   main {
     max-width: 820px;
     margin: 0 auto;
-    padding: 16px;
+    padding: 12px 16px;
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 10px;
   }
   .card {
     background: var(--card);
     border-radius: 14px;
-    padding: 16px 18px;
+    padding: 12px 16px;
     box-shadow: 0 2px 8px rgba(60, 40, 140, 0.08);
   }
-  .card h2 { margin: 0 0 6px; font-size: 1.35rem; }
+  .card h2 { margin: 0 0 4px; font-size: 1.35rem; }
   .card h3 { margin: 0 0 6px; font-size: 1.1rem; }
   .card p { margin: 6px 0; }
-  .mission-num { color: var(--brand); font-weight: 700; font-size: 0.9rem; text-transform: uppercase; }
-  .goal {
-    background: #f0ebff;
-    border-left: 5px solid var(--brand);
-    padding: 8px 12px;
-    border-radius: 8px;
-    margin-top: 10px;
-  }
+  .goal { margin: 0; }
+  .goal strong { color: var(--brand); }
 
   /* Code box */
-  label.code-label { font-weight: 700; display: block; margin-bottom: 6px; }
-  textarea#code {
+  .code-label { font-weight: 700; display: block; margin-bottom: 6px; }
+  textarea#code, .code-view {
     width: 100%;
-    min-height: 210px;
+    min-height: 110px; /* grows as the kid types (see autoGrow) */
     font-family: ui-monospace, Menlo, Consolas, "Courier New", monospace;
     font-size: 16px; /* 16px stops phones from zooming in */
     line-height: 1.5;
@@ -99,10 +93,11 @@
     background: #fcfbff;
     color: var(--ink);
   }
+  .code-view { min-height: 0; margin: 0; white-space: pre-wrap; word-break: break-word; }
   textarea#code:focus { outline: none; border-color: var(--brand); }
 
   /* Buttons */
-  .buttons { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+  .buttons { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
   button.btn {
     font-size: 1rem;
     font-weight: 700;
@@ -120,7 +115,7 @@
 
   /* Output */
   .output-wrap h3 { margin: 0 0 6px; font-size: 1rem; color: var(--muted); }
-  pre#output {
+  pre#output, .output-view {
     margin: 0;
     background: #1e1e2e;
     color: #e6e6f0;
@@ -149,11 +144,68 @@
     margin: 6px 0 0;
   }
 
-  /* Hints */
-  #hints { border-left: 6px solid #ffd166; }
+  /* Success card (above the code box) */
+  #successCard { border-left: 6px solid var(--green); background: #eefaf3; }
+  #successCard p:empty { display: none; }
+
+  /* Hints (inside the sidebar) */
+  #hints {
+    background: #fffaf0;
+    border-left: 6px solid #ffd166;
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+  #hints h3 { margin: 0 0 4px; font-size: 1.05rem; }
   .hint { margin: 8px 0; }
   .hint strong { color: #8a5a00; }
   .hint .hint-text { white-space: pre-wrap; }
+
+  /* Piece title + notepad button */
+  .piece-title { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+  .note-btn {
+    font-size: 1.5rem;
+    line-height: 1;
+    background: #f0ebff;
+    border: 2px solid var(--brand);
+    border-radius: 10px;
+    padding: 4px 8px;
+    cursor: pointer;
+  }
+  .note-btn:hover { background: #e2d9ff; }
+  .note-btn[aria-expanded="true"] { background: var(--brand); }
+  .note-btn:focus-visible { outline: 3px solid #ffd166; outline-offset: 2px; }
+
+  /* Example sidebar: sits beside the page, never on top of it */
+  :root { --panel-w: min(500px, 45vw); }
+  .example-panel {
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    width: var(--panel-w);
+    background: var(--card);
+    border-right: 4px solid var(--brand);
+    box-shadow: 4px 0 16px rgba(60, 40, 140, 0.12);
+    padding: 12px 14px;
+    overflow-y: auto;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  body.panel-open { padding-left: var(--panel-w); } /* pushes the page right so nothing is hidden */
+  .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .panel-head h3 { margin: 0; font-size: 1.25rem; }
+  .piece-desc { margin: 0; }
+  .close-btn {
+    font-size: 1.1rem;
+    font-weight: 700;
+    background: #f0ebff;
+    color: var(--ink);
+    border: none;
+    border-radius: 999px;
+    width: 36px; height: 36px;
+    cursor: pointer;
+  }
+  .close-btn:hover { background: #e2d9ff; }
 
   /* Load error */
   #loadError { border-left: 6px solid var(--red); background: #fdf0f0; }
@@ -166,21 +218,33 @@
     .card { padding: 14px; }
     button.btn { flex: 1 1 auto; }
   }
+  /* Small screens: the example sits along the bottom instead of the side */
+  @media (max-width: 760px) {
+    .example-panel {
+      top: auto; right: 0;
+      width: auto; height: 45vh;
+      border-right: none;
+      border-top: 4px solid var(--brand);
+    }
+    body.panel-open { padding-left: 0; padding-bottom: 45vh; }
+  }
 </style>
 </head>
 <body>
 
 <header>
   <h1>🥧 Piece of Py</h1>
-  <nav class="dots" id="dots" aria-label="Missions"></nav>
+  <nav class="dots" id="dots" aria-label="Pieces"></nav>
 </header>
 
 <main>
   <section class="card" id="missionCard">
-    <div class="mission-num" id="missionNum"></div>
-    <h2 id="missionTitle"></h2>
-    <p id="missionStory"></p>
-    <div class="goal"><strong>Goal: </strong><span id="missionGoal"></span></div>
+    <h2 class="piece-title">
+      <span id="missionTitle"></span>
+      <button class="note-btn" id="exampleBtn" aria-expanded="false" aria-controls="examplePanel"
+              title="Show example" aria-label="Show example">📝</button>
+    </h2>
+    <p class="goal"><strong>Goal: </strong><span id="missionGoal"></span></p>
   </section>
 
   <section class="card hidden" id="loadError">
@@ -190,13 +254,18 @@
     <p>Check your connection, then reload the page.</p>
   </section>
 
+  <section class="card hidden" id="successCard" role="status">
+    <h3 id="successTitle"></h3>
+    <p id="successText"></p>
+  </section>
+
   <section class="card">
     <label class="code-label" for="code">Your code</label>
     <textarea id="code" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
     <div class="buttons">
       <button class="btn btn-run" id="runBtn" disabled>Loading Python...</button>
       <button class="btn btn-stuck" id="stuckBtn">Stuck?</button>
-      <button class="btn btn-next hidden" id="nextBtn">Next mission →</button>
+      <button class="btn btn-next hidden" id="nextBtn">Next piece →</button>
     </div>
   </section>
 
@@ -210,92 +279,275 @@
     <p id="feedbackText">Write your code, then press Run.</p>
     <pre id="feedbackExpected" class="hidden"></pre>
   </section>
+</main>
 
-  <section class="card hidden" id="hints">
+<!-- Sidebar: name, description, example (static, never runs), then hints -->
+<aside class="example-panel hidden" id="examplePanel" aria-label="Example">
+  <div class="panel-head">
+    <h3 id="exampleTitle"></h3>
+    <button class="close-btn" id="closeExampleBtn" aria-label="Close sidebar" title="Close sidebar">✕</button>
+  </div>
+  <p class="piece-desc" id="missionStory"></p>
+  <div>
+    <div class="code-label">Example code</div>
+    <pre class="code-view" id="exampleCode"></pre>
+  </div>
+  <div class="output-wrap">
+    <h3>Output</h3>
+    <pre class="output-view" id="exampleOutput"></pre>
+  </div>
+  <div class="hidden" id="hints">
     <h3>Hints</h3>
     <div id="hintList"></div>
-  </section>
-</main>
+  </div>
+</aside>
 
 <!-- Pyodide (Python in the browser), loaded with a normal script tag -->
 <script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
 
 <script>
 /* =====================================================================
-   1. MISSIONS
-   Each mission: id, title, story, goal, starter, expected, mustUse, hints.
+   1. PIECES
+   Each piece: id, title, text, goal, starter, example, exampleOutput,
+   mustUse, hints, and EITHER expected (exact output) OR check (a function).
    Hints: 1 = where to look, 2 = the idea in words,
           3 = an example that solves a DIFFERENT problem.
    ===================================================================== */
+
+// Variables the kid's code made, of one type ("number" or "text").
+function varsOfType(vars, type) {
+  return Object.keys(vars || {})
+    .filter(function (k) { return vars[k].type === type; })
+    .map(function (k) { return { name: k, value: vars[k].value, items: vars[k].items || [] }; });
+}
+// Does the output show this value somewhere?
+function printed(output, value) {
+  return value !== "" && String(output).indexOf(value) !== -1;
+}
+
 const MISSIONS = [
   {
-    id: "m1",
-    title: "Say hello",
-    story: "Piece of Py just came out of the oven and wants to meet you! Computers talk with print, which shows words on the screen.",
-    goal: "Print exactly: Hello, Piece of Py!",
-    starter: '# Change this line to say hello to Piece of Py\nprint("Hi")\n',
-    expected: "Hello, Piece of Py!",
+    id: "p1",
+    title: "Printing",
+    story: "Printing lets you output things from your code.",
+    goal: "Try to print “Nice to meet you!”",
+    starter: "",
+    example: 'print("Hello world!")',
+    exampleOutput: "Hello world!",
+    expected: "Nice to meet you!",
     mustUse: ["print"],
     hints: [
-      "Look inside the quotes after print. That's the only part you need to change.",
-      "print shows the text between the quotes exactly as you type it. Capital letters, the comma and the ! all have to match the goal.",
+      "Look at the 📝 example. You need print, then brackets ( ), then your words inside quotes.",
+      "print shows the text between the quotes exactly as you type it. The capital N, the spaces and the ! all have to match.",
       'Example (a different message):\nprint("Good morning, Robot!")\nshows: Good morning, Robot!'
     ]
   },
   {
-    id: "m2",
-    title: "Name your pet",
-    story: "You adopted a pet! A variable (a named box that holds a value) called pet is holding its name. Tell everyone about your new friend.",
-    goal: "Print exactly: My pet is Biscuit — and use the pet variable to do it.",
-    starter: 'pet = "Biscuit"\n\n# Print the sentence using the pet variable\n',
-    expected: "My pet is Biscuit",
-    mustUse: ["pet", "print"],
+    id: "p2",
+    title: "Variables",
+    story: "Variables let you store and change information.",
+    goal: "Try to create a new variable with your age and print it!",
+    starter: "",
+    example: "pySlices = 7\n\nprint(pySlices)",
+    exampleOutput: "7",
+    mustUse: ["print"],
+    check: function (result) {
+      var nums = varsOfType(result.vars, "number");
+      if (nums.length === 0) {
+        return { kind: "almost", title: "Almost!",
+                 text: "Make a variable that holds your age as a number, like myAge = 10. Numbers don't need quotes." };
+      }
+      if (!nums.some(function (v) { return printed(result.output, v.value); })) {
+        return { kind: "almost", title: "So close!",
+                 text: "Your variable " + nums[0].name + " is ready. Now print it so it shows up in the output." };
+      }
+      return null; // passed
+    },
     hints: [
-      "Look at the first line: pet is a box with a name inside it. You want print to show what's in the box.",
-      "Inside print you can put some text in quotes, then a comma, then a variable name with NO quotes. print puts a space between them for you.",
-      'Example (a different problem):\nfood = "pizza"\nprint("I love", food)\nshows: I love pizza'
+      "A variable needs a name, an = sign, and a value. Your value is your age.",
+      "Pick a name with no spaces, like myAge. Put your age after the = with NO quotes, because it's a number. Then put the variable's name inside print( ).",
+      "Example (a different problem):\nlegs = 4\nprint(legs)\nshows: 4"
     ]
   },
   {
-    id: "m3",
-    title: "Share the cookies",
-    story: "You baked 12 cookies and 4 friends came over. Everyone should get the same number of cookies. How many does each friend get?",
-    goal: "Print exactly: 3 — work it out from cookies and friends.",
-    starter: "cookies = 12\nfriends = 4\n\n# How many cookies does each friend get?\n",
-    expected: "3",
-    mustUse: ["cookies", "friends"],
+    id: "p3",
+    title: "Strings",
+    story: "A string is a type of variable that can hold words and text.",
+    goal: "Try to make a new one with your name and print it!",
+    starter: "",
+    example: 'pyType = "Python"\n\nprint("The pyType is", pyType)',
+    exampleOutput: "The pyType is Python",
+    mustUse: ["print"],
+    check: function (result) {
+      var texts = varsOfType(result.vars, "text").filter(function (v) { return v.value.trim() !== ""; });
+      if (texts.length === 0) {
+        return { kind: "almost", title: "Almost!",
+                 text: 'Make a variable that holds your name in quotes, like myName = "Sam".' };
+      }
+      if (!texts.some(function (v) { return printed(result.output, v.value); })) {
+        return { kind: "almost", title: "So close!",
+                 text: "Your variable " + texts[0].name + " is ready. Now print it so it shows up in the output." };
+      }
+      return null; // passed
+    },
     hints: [
-      "You need to split the cookies between the friends. Which math sign splits things into equal parts?",
-      "Divide the cookies variable by the friends variable inside print. In Python, / gives an answer like 3.0 (with a .0), but // gives a whole number.",
-      "Example (a different problem):\napples = 10\nbaskets = 2\nprint(apples // baskets)\nshows: 5"
+      "Look at the 📝 example: pyType holds a word inside quotes. Your variable will hold your name.",
+      "Text goes inside quotes \" \" so Python knows it's a string and not a variable name. Then print the variable with NO quotes around its name.",
+      'Example (a different problem):\ncolor = "blue"\nprint("My favorite color is", color)\nshows: My favorite color is blue'
     ]
   },
   {
-    id: "m4",
-    title: "Rocket countdown",
-    story: "Your rocket is on the launch pad! Mission control needs a countdown. A for loop (code that repeats for each item in a list) can count for you.",
-    goal: "Print 5, 4, 3, 2, 1 (one per line), then Liftoff! — using a for loop.",
-    starter: "# Count down from 5 to 1 with a for loop\n# Then print Liftoff!\n",
-    expected: "5\n4\n3\n2\n1\nLiftoff!",
-    mustUse: ["for"],
+    id: "p4",
+    title: "Math",
+    story: "Math lets your code add (+), subtract (-), multiply (*) and divide (/).",
+    goal: "Try to work out how many legs 5 dogs have and print it!",
+    starter: "",
+    example: "pizzas = 3\nslices = pizzas * 8\nprint(slices)",
+    exampleOutput: "24",
+    mustUse: ["print"],
+    check: function (result, code) {
+      if (code.indexOf("*") === -1) {
+        return { kind: "almost", title: "Almost!",
+                 text: "Let Python do the math for you! Use * to multiply." };
+      }
+      if (normalizeOutput(result.output) !== "20") {
+        return { kind: "almost", title: "So close!",
+                 text: "It ran! But 5 dogs with 4 legs each should print:", expected: "20" };
+      }
+      return null;
+    },
     hints: [
-      "Look up range(). It makes the numbers that a for loop walks through, one at a time.",
-      "range(start, stop, step): a step of -1 counts down, and the stop number is NOT included. The print inside the loop is indented 4 spaces. The Liftoff! line goes after the loop, not indented.",
-      "Example (a different problem — counting by twos):\nfor n in range(2, 11, 2):\n    print(n)\nshows 2, 4, 6, 8, 10"
+      "Each dog has 4 legs. Which math sign means \"times\"?",
+      "In Python, * means times. Put the numbers (or variables) with * between them inside print, or save the answer in a variable first and print that.",
+      "Example (a different problem):\nboxes = 6\neggs = boxes * 12\nprint(eggs)\nshows: 72"
     ]
   },
   {
-    id: "m5",
-    title: "Did you pass?",
-    story: "You just finished a video game level with a score of 85. The game has to decide: did you win? You need more than 50 points to win.",
-    goal: "Use if and else: print You win! if score is over 50, otherwise print Try again",
-    starter: "score = 85\n\n# Use if and else here\n",
-    expected: "You win!",
-    mustUse: ["if", "else"],
+    id: "p5",
+    title: "Joining strings",
+    story: "You can stick strings together with + (this is called joining).",
+    goal: "Try to make two variables, one with your first name and one with your last name, and print them joined together!",
+    starter: "",
+    example: 'first = "Piece"\nsecond = "of Py"\nprint(first + " " + second)',
+    exampleOutput: "Piece of Py",
+    mustUse: ["print"],
+    check: function (result, code) {
+      var texts = varsOfType(result.vars, "text").filter(function (v) { return v.value.trim() !== ""; });
+      if (texts.length < 2) {
+        return { kind: "almost", title: "Almost!",
+                 text: "You need two variables holding text: one for your first name and one for your last name." };
+      }
+      if (code.indexOf("+") === -1) {
+        return { kind: "almost", title: "Almost!",
+                 text: "Use + to join your two strings together." };
+      }
+      var shown = texts.filter(function (v) { return printed(result.output, v.value); });
+      if (shown.length < 2) {
+        return { kind: "almost", title: "So close!",
+                 text: "Print both of your name variables, joined with +." };
+      }
+      return null;
+    },
     hints: [
-      "Look at score. Your code needs to ask a question: is score more than 50?",
-      "if asks a question like score > 50 and ends with a colon (:). The line under it is indented. else: (also with a colon) handles every other case, and its line is indented too.",
-      'Example (a different problem):\ntemp = 30\nif temp > 25:\n    print("Hot day")\nelse:\n    print("Cool day")'
+      "Make two variables, each holding text inside quotes.",
+      "+ glues strings together with NO space. Add a space string \" \" in the middle so the names don't squish together.",
+      'Example (a different problem):\nanimal = "sea"\nthing = "horse"\nprint(animal + thing)\nshows: seahorse'
+    ]
+  },
+  {
+    id: "p6",
+    title: "If statements",
+    story: "An if statement (a question your code asks) only runs the indented code when the answer is yes.",
+    goal: "Try to make a variable for the temperature and print “Wear a jacket!” if it's below 50!",
+    starter: "",
+    example: 'slicesLeft = 2\nif slicesLeft > 0:\n    print("There\'s still pie!")',
+    exampleOutput: "There's still pie!",
+    mustUse: ["if", "print"],
+    check: function (result, code) {
+      var nums = varsOfType(result.vars, "number");
+      if (nums.length === 0) {
+        return { kind: "almost", title: "Almost!",
+                 text: "Make a variable that holds the temperature as a number, like temp = 40." };
+      }
+      if (code.indexOf("<") === -1) {
+        return { kind: "almost", title: "Almost!",
+                 text: "Use < to ask if the temperature is below 50." };
+      }
+      if (normalizeOutput(result.output).indexOf("Wear a jacket!") === -1) {
+        var t = nums[0];
+        if (Number(t.value) >= 50) {
+          return { kind: "almost", title: "Nothing printed — and that's correct!",
+                   text: "Your " + t.name + " is " + t.value + ", which isn't below 50, so the if skipped the print. Change it to a colder number to test your code!" };
+        }
+        return { kind: "almost", title: "So close!", text: "It's cold, so your code should print:", expected: "Wear a jacket!" };
+      }
+      return null;
+    },
+    hints: [
+      "Make a variable like temp = 40. Then ask a question with if.",
+      "if temp < 50: ends with a colon. The print line under it is indented 4 spaces, so it only runs when the answer is yes.",
+      'Example (a different problem):\nbattery = 10\nif battery < 20:\n    print("Charge me!")\nshows: Charge me!'
+    ]
+  },
+  {
+    id: "p7",
+    title: "Lists",
+    story: "A list holds many values in one variable. Each value has a spot number called an index (its position, starting at 0, not 1).",
+    goal: "Try to make a list of 3 animals and print the second one!",
+    starter: "",
+    example: 'pies = ["apple", "cherry", "pumpkin"]\nprint(pies[0])',
+    exampleOutput: "apple",
+    mustUse: ["print"],
+    check: function (result) {
+      var lists = varsOfType(result.vars, "list").filter(function (v) { return v.items.length >= 3; });
+      if (lists.length === 0) {
+        return { kind: "almost", title: "Almost!",
+                 text: 'Make a list with 3 animals in square brackets, like zoo = ["cat", "dog", "fox"].' };
+      }
+      var items = lists[0].items;
+      if (printed(result.output, items[0]) && !printed(result.output, items[1])) {
+        return { kind: "almost", title: "So close!",
+                 text: "That's the FIRST animal! Python starts counting at 0, so the second one is at index 1." };
+      }
+      if (!printed(result.output, items[1]) || printed(result.output, items[0])) {
+        return { kind: "almost", title: "So close!",
+                 text: "Print just the second animal in your list:", expected: items[1] };
+      }
+      return null;
+    },
+    hints: [
+      "A list goes in square brackets [ ], with commas between the items.",
+      "To get one item, put its index in square brackets after the list's name. Python starts counting at 0, so the first item is index 0.",
+      'Example (a different problem):\ncolors = ["red", "green", "blue"]\nprint(colors[2])\nshows: blue'
+    ]
+  },
+  {
+    id: "p8",
+    title: "For loops",
+    story: "A for loop (code that repeats once for each item) saves you from typing the same line again and again.",
+    goal: "Try to make a list of your 3 favorite foods and print each one with a loop!",
+    starter: "",
+    example: 'for pie in ["apple", "cherry", "pumpkin"]:\n    print("I love", pie, "pie")',
+    exampleOutput: "I love apple pie\nI love cherry pie\nI love pumpkin pie",
+    mustUse: ["for", "print"],
+    check: function (result) {
+      var lists = varsOfType(result.vars, "list").filter(function (v) { return v.items.length >= 3; });
+      if (lists.length === 0) {
+        return { kind: "almost", title: "Almost!",
+                 text: 'Make a list variable with your 3 favorite foods, like foods = ["pizza", "tacos", "mango"].' };
+      }
+      var items = lists[0].items;
+      var missing = items.filter(function (x) { return !printed(result.output, x); });
+      if (missing.length > 0) {
+        return { kind: "almost", title: "So close!",
+                 text: "Your loop should print every food. Missing: " + missing.join(", ") };
+      }
+      return null;
+    },
+    hints: [
+      "First make your list, like in Piece 7. Then use for to walk through it.",
+      "for food in foods: picks each item one at a time and calls it food. The print under it is indented 4 spaces, so it runs once per item.",
+      "Example (a different problem):\nnumbers = [1, 2, 3]\nfor n in numbers:\n    print(n * 10)\nshows 10, 20, 30"
     ]
   }
 ];
@@ -403,18 +655,31 @@ function friendlyMessage(info) {
    3. PYTHON RUNNER
    Loads Pyodide, collects printed lines, runs kids' code with a 3s limit.
    ===================================================================== */
-const RUNNER_PY = `import sys, time
+const RUNNER_PY = `import sys, time, json
 def _pypal_run(src, limit=3.0):
     end = time.time() + limit
     def guard(frame, event, arg):
         if time.time() > end:
             raise TimeoutError("PYPAL_TIMEOUT")
         return guard
+    ns = {"__name__": "__main__"}
     sys.settrace(guard)
     try:
-        exec(compile(src, "<code>", "exec"), {"__name__": "__main__"})
+        exec(compile(src, "<code>", "exec"), ns)
     finally:
         sys.settrace(None)
+    # Report the kid's variables so the page can check them
+    found = {}
+    for k, v in ns.items():
+        if k.startswith("_") or isinstance(v, bool):
+            continue
+        if isinstance(v, (int, float)):
+            found[k] = {"type": "number", "value": str(v)}
+        elif isinstance(v, str):
+            found[k] = {"type": "text", "value": v}
+        elif isinstance(v, list):
+            found[k] = {"type": "list", "value": str(v), "items": [str(x) for x in v]}
+    return json.dumps(found)
 `;
 
 let pyodide = null;
@@ -439,14 +704,15 @@ async function runPython(code) {
   printedLines.length = 0;
   await wait(20); // give the page time to show "Running..."
   let error = null;
+  let vars = {};
   try {
-    pieceOfPyRun(code);
+    vars = JSON.parse(pieceOfPyRun(code));
   } catch (e) {
     error = String((e && e.message) || e);
   }
   // Push out any half-finished line (e.g. print(..., end=""))
   try { pyodide.runPython("import sys\nsys.stdout.flush()"); } catch (e) { /* ignore */ }
-  return { output: printedLines.join("\n"), error: error };
+  return { output: printedLines.join("\n"), error: error, vars: vars };
 }
 
 /* =====================================================================
@@ -502,11 +768,16 @@ function checkRun(mission, code, result) {
     return {
       kind: "almost",
       title: "Almost!",
-      text: "Almost! This mission wants you to use: " + missing.join(", ")
+      text: "Almost! This piece wants you to use: " + missing.join(", ")
     };
   }
-  // 3. Wrong output?
-  if (normalizeOutput(result.output) !== normalizeOutput(mission.expected)) {
+  // 3. Piece with its own check (answers that differ for every kid)
+  if (mission.check) {
+    var problem = mission.check(result, clean);
+    if (problem) return problem;
+  }
+  // 3b. Piece with one exact answer: wrong output?
+  else if (normalizeOutput(result.output) !== normalizeOutput(mission.expected)) {
     return {
       kind: "almost",
       title: "So close!",
@@ -515,18 +786,17 @@ function checkRun(mission, code, result) {
     };
   }
   // 4. Success!
-  return { kind: "good", title: "Mission complete! 🎉", text: "", success: true };
+  return { kind: "good", title: "Piece complete! 🎉", text: "", success: true };
 }
 
 /* =====================================================================
    5. PAGE LOGIC
    Dots, mission card, buttons, saving progress.
    ===================================================================== */
-const STORAGE_KEY = "piece-of-py-progress-v1";
+const STORAGE_KEY = "piece-of-py-progress-v2"; // v2 = the Pieces version
 
 const els = {
   dots: document.getElementById("dots"),
-  num: document.getElementById("missionNum"),
   title: document.getElementById("missionTitle"),
   story: document.getElementById("missionStory"),
   goal: document.getElementById("missionGoal"),
@@ -541,8 +811,29 @@ const els = {
   feedbackExpected: document.getElementById("feedbackExpected"),
   hints: document.getElementById("hints"),
   hintList: document.getElementById("hintList"),
-  loadError: document.getElementById("loadError")
+  loadError: document.getElementById("loadError"),
+  exampleBtn: document.getElementById("exampleBtn"),
+  examplePanel: document.getElementById("examplePanel"),
+  exampleTitle: document.getElementById("exampleTitle"),
+  exampleCode: document.getElementById("exampleCode"),
+  exampleOutput: document.getElementById("exampleOutput"),
+  closeExample: document.getElementById("closeExampleBtn"),
+  success: document.getElementById("successCard"),
+  successTitle: document.getElementById("successTitle"),
+  successText: document.getElementById("successText")
 };
+
+// Success goes in the card ABOVE the code box; everything else in the card below.
+function showSuccess(title, text) {
+  els.successTitle.textContent = title;
+  els.successText.textContent = text || "";
+  els.success.classList.remove("hidden");
+  els.feedback.classList.add("hidden");
+}
+function hideSuccess() {
+  els.success.classList.add("hidden");
+  els.feedback.classList.remove("hidden");
+}
 
 const state = {
   done: [],      // ids of finished missions
@@ -602,7 +893,7 @@ function renderDots() {
       b.setAttribute("aria-current", "step");
     }
     b.textContent = String(i + 1);
-    b.title = "Mission " + (i + 1) + ": " + m.title + (isDone(m) ? " (done)" : "");
+    b.title = "Piece " + (i + 1) + ": " + m.title + (isDone(m) ? " (done)" : "");
     b.setAttribute("aria-label", b.title);
     b.addEventListener("click", function () { showMission(i); });
     els.dots.appendChild(b);
@@ -640,19 +931,23 @@ function showMission(index) {
 
   state.current = index;
   var m = MISSIONS[index];
-  els.num.textContent = "Mission " + (index + 1) + " of " + MISSIONS.length;
-  els.title.textContent = m.title;
+  els.title.textContent = "Piece " + (index + 1) + " – " + m.title;
+  els.exampleTitle.textContent = m.title;
+  els.exampleCode.textContent = m.example;
+  els.exampleOutput.textContent = m.exampleOutput;
   els.story.textContent = m.story;
   els.goal.textContent = m.goal;
   els.code.value = (typeof state.code[m.id] === "string") ? state.code[m.id] : m.starter;
+  autoGrow();
 
   state.hintsShown = 0;
   els.hintList.textContent = "";
   els.hints.classList.add("hidden");
 
   if (isDone(m)) {
-    setFeedback("good", "You already finished this one ✔", "You can keep playing with the code, or go to another mission.");
+    showSuccess("You already finished this one ✔", "You can keep playing with the code, or go to another piece.");
   } else {
+    hideSuccess();
     setFeedback("", "Ready when you are", "Write your code, then press Run.");
   }
   if (state.pythonReady) setOutput("Press Run to see what your code prints.", true);
@@ -663,6 +958,7 @@ function showMission(index) {
 }
 
 function showNextHint() {
+  setExampleOpen(true); // hints live in the sidebar, so make sure it's open
   var m = MISSIONS[state.current];
   if (state.hintsShown < m.hints.length) {
     var n = state.hintsShown;
@@ -709,12 +1005,13 @@ async function onRun() {
     if (!isDone(m)) state.done.push(m.id);
     var allDone = state.done.length >= MISSIONS.length;
     var msg = allDone
-      ? "Amazing! You finished all " + MISSIONS.length + " missions. You're a real Python coder now!"
-      : (state.current < MISSIONS.length - 1 ? "Great coding! Press Next mission when you're ready." : "Great coding! Try any missions you haven't finished yet.");
-    setFeedback("good", verdict.title, msg);
+      ? "Amazing! You finished all " + MISSIONS.length + " pieces. You're a real Python coder now!"
+      : (state.current < MISSIONS.length - 1 ? "Great coding! Press Next piece when you're ready." : "Great coding! Try any pieces you haven't finished yet.");
+    showSuccess(verdict.title, msg);
     renderDots();
     updateNextButton();
   } else {
+    hideSuccess();
     setFeedback(verdict.kind, verdict.title, verdict.text, verdict.expected);
   }
   saveProgress();
@@ -732,9 +1029,16 @@ els.code.addEventListener("keydown", function (e) {
     var end = els.code.selectionEnd;
     els.code.setRangeText("    ", start, end, "end");
     saveCodeSoon();
+    autoGrow();
   }
 });
-els.code.addEventListener("input", saveCodeSoon);
+els.code.addEventListener("input", function () { saveCodeSoon(); autoGrow(); });
+
+// Code box starts small and grows to fit what the kid types
+function autoGrow() {
+  els.code.style.height = "auto";
+  els.code.style.height = (els.code.scrollHeight + 4) + "px";
+}
 
 els.run.addEventListener("click", onRun);
 els.stuck.addEventListener("click", showNextHint);
@@ -745,12 +1049,26 @@ els.next.addEventListener("click", function () {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 });
+// Notepad button opens/closes the example sidebar
+function setExampleOpen(open) {
+  els.examplePanel.classList.toggle("hidden", !open);
+  document.body.classList.toggle("panel-open", open);
+  els.exampleBtn.setAttribute("aria-expanded", open ? "true" : "false");
+  els.exampleBtn.title = open ? "Hide example" : "Show example";
+  els.exampleBtn.setAttribute("aria-label", els.exampleBtn.title);
+}
+els.exampleBtn.addEventListener("click", function () {
+  setExampleOpen(els.examplePanel.classList.contains("hidden"));
+});
+els.closeExample.addEventListener("click", function () { setExampleOpen(false); });
+
 // Reset the Stuck? label whenever a dot is clicked
 els.dots.addEventListener("click", function () { els.stuck.textContent = "Stuck?"; });
 
 // Start up
 loadProgress();
 showMission(state.current);
+setExampleOpen(true); // sidebar starts open
 
 startPython().then(function () {
   state.pythonReady = true;
